@@ -361,7 +361,7 @@ HECDSS_API int hec_dss_tsRetrieve(dss_file* dss, const char *pathname,
               timeArray[i] = tss->times[i];
             }
             valueArray[i] = tss->doubleValues[i];
-            if (qualityWidth > 0) // TO DO.. quality can have multiple columns
+            if (qualityWidth > 0 && tss->quality != NULL)
                quality[i] = tss->quality[i];
 
         }
@@ -386,15 +386,16 @@ HECDSS_API int hec_dss_tsStoreRegular(dss_file* dss, const char* pathname,
       hec_dss_log_message("Error allocating memory in hec_dss_tsStoreRegular ");
       return -1;
     }
-      
 
     tss = zstructTsNewRegFloats(pathname, values, valueArraySize, startDate, startTime, units, type);
-    tss->allocated[zSTRUCT_TS_floatValues];// zstructFree will free float array
-    if (qualityArraySize > 0 && qualityArraySize == valueArraySize)
-      tss->quality = qualityArray;
+    tss->allocated[zSTRUCT_TS_floatValues] = 1;// zstructFree will free float array
   }
   else {
     tss = zstructTsNewRegDoubles(pathname, valueArray, valueArraySize, startDate, startTime, units, type);
+  }
+  if (qualityArraySize > 0 && qualityArraySize == valueArraySize) {
+    tss->quality = qualityArray;
+    tss->qualityElementSize = 1;
   }
   tss->boolPattern = isTsPattern(pathname);
 
@@ -424,15 +425,15 @@ HECDSS_API int hec_dss_tsStoreIregular(dss_file* dss, const char* pathname,
 
     tss = zstructTsNewIrregFloats(pathname,values, valueArraySize,times,
       timeGranularitySeconds, startDateBase,units, type);
-    tss->allocated[zSTRUCT_TS_floatValues];
+    tss->allocated[zSTRUCT_TS_floatValues] = 1;
   }
   else {
     tss = zstructTsNewIrregDoubles(pathname, valueArray, valueArraySize, times,
       timeGranularitySeconds, startDateBase, units, type);
   }
   if  (qualityArraySize > 0 && qualityArraySize == valueArraySize) {
-    // TO DO.. quality can be multi-dimensional (Is that used?)
     tss->quality = qualityArray;
+    tss->qualityElementSize = 1;
     tss->qualityArraySize = qualityArraySize;
   }
     
